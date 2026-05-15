@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id           String      @id @default(cuid())
+  name         String
+  type         AccountType
+  balance      Float       @default(0)
+  transactions Transaction[]
+  valuations   Valuation[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+enum AccountType {
+  CASH
+  SAVINGS
+  CHECKING
+  INVESTMENT
+  CREDIT_CARD
+  LOAN
+}
+
+model Bucket {
+  id           String      @id @default(cuid())
+  name         String
+  budget       Float       @default(0)
+  transactions Transaction[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now())
+  amount      Float
+  description String
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id])
+  bucketId    String?
+  bucket      Bucket?  @relation(fields: [bucketId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Valuation {
+  id        String   @id @default(cuid())
+  date      DateTime @default(now())
+  value     Float
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
